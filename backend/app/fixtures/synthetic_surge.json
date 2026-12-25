@@ -1,0 +1,73 @@
+{
+  "dataset_version": "synthetic-surge-v1",
+  "note": "All identifiers, staff, facilities and encounters are synthetic. No real patient or hospital data.",
+  "tenants": {
+    "tenant-demo-a": {
+      "hospital": {"code": "HSP-SYN-A", "name": "Synthetic General Hospital A"},
+      "departments": [
+        {"code": "ED", "name": "Emergency Department", "bed_class": "GENERAL"},
+        {"code": "MEDW", "name": "Medical Ward", "bed_class": "GENERAL"},
+        {"code": "MONU", "name": "Monitored Unit", "bed_class": "MONITORED"}
+      ],
+      "beds": [
+        {"code": "MEDW-201", "department": "MEDW", "class": "GENERAL", "status": "AVAILABLE", "source": "ADT-sandbox", "minutes_ago": 3},
+        {"code": "MEDW-202", "department": "MEDW", "class": "GENERAL", "status": "AVAILABLE", "source": "ADT-sandbox", "minutes_ago": 3},
+        {"code": "MEDW-203", "department": "MEDW", "class": "GENERAL", "status": "OCCUPIED", "source": "ADT-sandbox", "minutes_ago": 4},
+        {"code": "MEDW-204", "department": "MEDW", "class": "GENERAL", "status": "OCCUPIED", "source": "ADT-sandbox", "minutes_ago": 4},
+        {"code": "MEDW-204", "department": "MEDW", "class": "GENERAL", "status": "AVAILABLE", "source": "HOUSEKEEPING-sandbox", "minutes_ago": 6},
+        {"code": "MEDW-205", "department": "MEDW", "class": "GENERAL", "status": "CLEANING", "source": "HOUSEKEEPING-sandbox", "minutes_ago": 5},
+        {"code": "MEDW-206", "department": "MEDW", "class": "GENERAL", "status": "CLEANING", "source": "HOUSEKEEPING-sandbox", "minutes_ago": 5},
+        {"code": "MEDW-207", "department": "MEDW", "class": "GENERAL", "status": "CLEANING", "source": "HOUSEKEEPING-sandbox", "minutes_ago": 5},
+        {"code": "MEDW-210", "department": "MEDW", "class": "GENERAL", "status": "AVAILABLE", "source": "HOUSEKEEPING-sandbox", "minutes_ago": 190},
+        {"code": "MONU-101", "department": "MONU", "class": "MONITORED", "status": "AVAILABLE", "source": "ADT-sandbox", "minutes_ago": 2},
+        {"code": "MONU-102", "department": "MONU", "class": "MONITORED", "status": "OCCUPIED", "source": "ADT-sandbox", "minutes_ago": 2},
+        {"code": "ED-01", "department": "ED", "class": "GENERAL", "status": "BLOCKED", "source": "ADT-sandbox", "minutes_ago": 8}
+      ],
+      "staff": [
+        {"department": "ED", "role": "RN", "on_shift": 8, "required": 6, "minutes_ago": 10},
+        {"department": "MEDW", "role": "RN", "on_shift": 3, "required": 5, "minutes_ago": 10},
+        {"department": "MEDW", "role": "HCA", "on_shift": 4, "required": 4, "minutes_ago": 10},
+        {"department": "MONU", "role": "RN", "on_shift": 4, "required": 4, "minutes_ago": 10},
+        {"department": "ED", "role": "HCA", "on_shift": 5, "required": 4, "minutes_ago": 10}
+      ],
+      "resources": [
+        {"kind": "TRANSPORT", "code": "TRN-01", "status": "AVAILABLE", "minutes_ago": 4},
+        {"kind": "TRANSPORT", "code": "TRN-02", "status": "BUSY", "minutes_ago": 4},
+        {"kind": "DIAGNOSTIC_SLOT", "code": "CT-SLOT-1", "status": "AVAILABLE", "minutes_ago": 4}
+      ],
+      "queues": [
+        {"modality": "CT", "queue_length": 14, "avg_wait_minutes": 55, "minutes_ago": 3},
+        {"modality": "XRAY", "queue_length": 6, "avg_wait_minutes": 20, "minutes_ago": 3},
+        {"modality": "MRI", "queue_length": 2, "avg_wait_minutes": 10, "minutes_ago": 3}
+      ],
+      "encounters": [
+        {"ref": "PT-SYN-0001", "department": "ED", "class": "GENERAL", "flow_status": "WAITING_BED", "wait_minutes": 95, "minutes_ago": 2},
+        {"ref": "PT-SYN-0002", "department": "ED", "class": "GENERAL", "flow_status": "WAITING_BED", "wait_minutes": 60, "minutes_ago": 2},
+        {"ref": "PT-SYN-0003", "department": "ED", "class": "MONITORED", "flow_status": "WAITING_BED", "wait_minutes": 40, "minutes_ago": 2},
+        {"ref": "PT-SYN-0004", "department": "ED", "class": "GENERAL", "flow_status": "WAITING_TRANSFER", "wait_minutes": 150, "minutes_ago": 2},
+        {"ref": "PT-SYN-0005", "department": "MEDW", "class": "GENERAL", "flow_status": "ADMITTED", "wait_minutes": 0, "minutes_ago": 2}
+      ],
+      "events": [
+        {"event_type": "ADMISSION_REQUEST", "minutes_ago": 5}, {"event_type": "ADMISSION_REQUEST", "minutes_ago": 12},
+        {"event_type": "ADMISSION_REQUEST", "minutes_ago": 18}, {"event_type": "ADMISSION_REQUEST", "minutes_ago": 27},
+        {"event_type": "ADMISSION_REQUEST", "minutes_ago": 41}, {"event_type": "ADMISSION_REQUEST", "minutes_ago": 58},
+        {"event_type": "ADMISSION_REQUEST", "minutes_ago": 75}, {"event_type": "ADMISSION_REQUEST", "minutes_ago": 96},
+        {"event_type": "ADMISSION_REQUEST", "minutes_ago": 110}, {"event_type": "DISCHARGE", "minutes_ago": 30},
+        {"event_type": "TRANSPORT_REQUEST", "minutes_ago": 20}
+      ]
+    },
+    "tenant-demo-b": {
+      "hospital": {"code": "HSP-SYN-B", "name": "Synthetic Community Hospital B"},
+      "departments": [{"code": "ED", "name": "Emergency Department", "bed_class": "GENERAL"}],
+      "beds": [
+        {"code": "ED-B-01", "department": "ED", "class": "GENERAL", "status": "AVAILABLE", "source": "ADT-sandbox", "minutes_ago": 1},
+        {"code": "ED-B-02", "department": "ED", "class": "GENERAL", "status": "OCCUPIED", "source": "ADT-sandbox", "minutes_ago": 1}
+      ],
+      "staff": [{"department": "ED", "role": "RN", "on_shift": 2, "required": 2, "minutes_ago": 5}],
+      "resources": [{"kind": "TRANSPORT", "code": "TRN-B-01", "status": "AVAILABLE", "minutes_ago": 5}],
+      "queues": [{"modality": "CT", "queue_length": 1, "avg_wait_minutes": 5, "minutes_ago": 5}],
+      "encounters": [{"ref": "PT-SYN-0901", "department": "ED", "class": "GENERAL", "flow_status": "WAITING_BED", "wait_minutes": 15, "minutes_ago": 2}],
+      "events": [{"event_type": "ADMISSION_REQUEST", "minutes_ago": 4}]
+    }
+  }
+}

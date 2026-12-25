@@ -1,0 +1,22 @@
+[project]
+name = "healthcare-coordination-api"
+version = "1.0.0"
+description = "Healthcare Emergency Coordination Platform API (synthetic data, operational coordination only)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "integration: requires the real PostgreSQL + pgvector service",
+  "security: security and privacy controls",
+  "failure: failure injection",
+  "eval: golden evaluation dataset",
+  "contract: OpenAPI and MCP contract tests",
+  "e2e: end-to-end scenarios",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

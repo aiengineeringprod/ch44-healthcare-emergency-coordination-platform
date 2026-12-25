@@ -1,0 +1,313 @@
+{
+  "generatedFrom": [
+    "backend/requirements.lock",
+    "mcp_server/requirements.lock",
+    "frontend/package-lock.json"
+  ],
+  "tools": [
+    {
+      "name": "Python",
+      "version": "3.12",
+      "layer": "Runtime",
+      "role": "Application language",
+      "why": "Typed async services; python:3.12-slim base image.",
+      "source": "backend/Dockerfile"
+    },
+    {
+      "name": "FastAPI",
+      "version": "0.168.5",
+      "layer": "Backend",
+      "role": "HTTP API, OpenAPI and Swagger UI",
+      "why": "Typed routes produce the contract that the UI and tests use.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "Pydantic",
+      "version": "2.14.4",
+      "layer": "Backend",
+      "role": "Request, response and agent output schemas",
+      "why": "Versioned schemas with extra='forbid' on agent contracts.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "pydantic-settings",
+      "version": "2.16.4",
+      "layer": "Backend",
+      "role": "Environment configuration",
+      "why": "Secrets come from the environment only.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "SQLAlchemy",
+      "version": "2.0.59",
+      "layer": "Backend",
+      "role": "Async ORM and tenant-scoped queries",
+      "why": "Repository boundary enforces tenant_id on every query.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "asyncpg",
+      "version": "0.30.0",
+      "layer": "Backend",
+      "role": "Async PostgreSQL driver",
+      "why": "Used by the running API.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "psycopg",
+      "version": "3.3.11",
+      "layer": "Backend",
+      "role": "Sync driver for Alembic migrations",
+      "why": "Alembic env derives a psycopg URL from DATABASE_URL.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "Alembic",
+      "version": "1.20.1",
+      "layer": "Backend",
+      "role": "Schema migrations",
+      "why": "No create_all at runtime; migrations are the only schema path.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "layer": "Security",
+      "role": "JWT validation (HS256 demo issuer; RS256 via JWKS behind FEATURE_OIDC_JWKS)",
+      "why": "Audience, issuer, expiry and algorithm allowlist are validated; dev issuer refused in production.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "layer": "Security",
+      "role": "RSA key support for RS256 JWKS validation",
+      "why": "Only used when FEATURE_OIDC_JWKS is on; tests use locally generated keys.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "Redis client (redis-py)",
+      "version": "7.4.1",
+      "layer": "Operations",
+      "role": "Shared rate-limit store behind FEATURE_SHARED_RATE_LIMIT",
+      "why": "PostgreSQL stays the source of truth; Redis is used only when its flag is on.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "LangGraph",
+      "version": "1.3.6",
+      "layer": "Agentic",
+      "role": "Orchestrator state graph",
+      "why": "Seven nodes with timeouts, pause/cancel checks and checkpoints.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "LangChain Core",
+      "version": "1.9.6",
+      "layer": "Agentic",
+      "role": "Document model for ingestion",
+      "why": "Standard Document type with source metadata.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "LangChain Text Splitters",
+      "version": "1.2.0",
+      "layer": "Agentic",
+      "role": "Recursive chunking for ingestion",
+      "why": "Chunks keep source and index metadata.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "MCP Python SDK (FastMCP)",
+      "version": "1.30.0",
+      "layer": "Agentic",
+      "role": "Model Context Protocol server over streamable HTTP",
+      "why": "Official SDK; allowlisted tools with schemas.",
+      "source": "mcp_server/requirements.lock"
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0",
+      "layer": "Backend",
+      "role": "Outbound HTTP (Azure adapters, MCP calls)",
+      "why": "MockTransport makes adapters testable offline.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "OpenTelemetry API and SDK",
+      "version": "1.46.2",
+      "layer": "Observability",
+      "role": "Spans around graph nodes and tool calls",
+      "why": "Exporter off by default; FEATURE_OTEL_EXPORTER installs a tracer provider.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "OpenTelemetry OTLP/HTTP exporter",
+      "version": "1.46.2",
+      "layer": "Observability",
+      "role": "Sends spans to OTEL_EXPORTER_OTLP_ENDPOINT when the flag is on",
+      "why": "Imported lazily, so the flag-off path needs no exporter.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "prometheus-client",
+      "version": "0.27.0",
+      "layer": "Observability",
+      "role": "Counters and histograms at /metrics",
+      "why": "Approvals, denials, unknown outcomes, node transitions.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "layer": "Testing",
+      "role": "Test runner for all backend and MCP suites",
+      "why": "Markers separate integration, security, failure, eval and e2e.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "pytest-asyncio",
+      "version": "1.5.0",
+      "layer": "Testing",
+      "role": "Async test support",
+      "why": "Runs API tests with ASGI transport.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "ruff",
+      "version": "0.17.8",
+      "layer": "Testing",
+      "role": "Linting",
+      "why": "Run as a quality gate on the backend.",
+      "source": "backend/requirements.lock"
+    },
+    {
+      "name": "PostgreSQL",
+      "version": "16",
+      "layer": "Data",
+      "role": "Source of truth for all durable state",
+      "why": "Image pgvector/pgvector:pg16 provides PostgreSQL 16 with pgvector.",
+      "source": "docker-compose.yml"
+    },
+    {
+      "name": "pgvector",
+      "version": "0.8 (pgvector/pgvector:pg16)",
+      "layer": "Data",
+      "role": "Vector similarity for ingestion and search",
+      "why": "HNSW index on cosine distance over 384-dimension embeddings.",
+      "source": "docker-compose.yml"
+    },
+    {
+      "name": "React",
+      "version": "19.3.1",
+      "layer": "Frontend",
+      "role": "Single-page UI",
+      "why": "Hooks and Suspense-free data loading keep state explicit.",
+      "source": "frontend/package-lock.json"
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.1",
+      "layer": "Frontend",
+      "role": "DOM renderer",
+      "why": "Paired with React.",
+      "source": "frontend/package-lock.json"
+    },
+    {
+      "name": "React Router",
+      "version": "7.18.8",
+      "layer": "Frontend",
+      "role": "Client routes and Knowledge Base pages",
+      "why": "Nested menu routes are declared in App.tsx.",
+      "source": "frontend/package-lock.json"
+    },
+    {
+      "name": "Recharts",
+      "version": "3.11.3",
+      "layer": "Frontend",
+      "role": "Bar charts for beds, staff and queues",
+      "why": "Animated bars; responsive containers.",
+      "source": "frontend/package-lock.json"
+    },
+    {
+      "name": "Vite",
+      "version": "6.4.6",
+      "layer": "Frontend",
+      "role": "Dev server and production build",
+      "why": "Proxies /api to the API during development.",
+      "source": "frontend/package-lock.json"
+    },
+    {
+      "name": "TypeScript",
+      "version": "5.9.3",
+      "layer": "Frontend",
+      "role": "Static typing for the UI",
+      "why": "Strict mode with noUnusedLocals.",
+      "source": "frontend/package-lock.json"
+    },
+    {
+      "name": "Vitest",
+      "version": "3.2.7",
+      "layer": "Testing",
+      "role": "Component tests for menus, quiz and badges",
+      "why": "Runs in jsdom.",
+      "source": "frontend/package-lock.json"
+    },
+    {
+      "name": "Testing Library",
+      "version": "16.3.3",
+      "layer": "Testing",
+      "role": "User-centred component tests",
+      "why": "Queries by role and label.",
+      "source": "frontend/package-lock.json"
+    },
+    {
+      "name": "nginx",
+      "version": "1.27 (nginx:alpine image)",
+      "layer": "Infrastructure",
+      "role": "Serves the UI and proxies /api, /docs and /openapi.json",
+      "why": "Non-root friendly static serving with health endpoint.",
+      "source": "frontend/Dockerfile"
+    },
+    {
+      "name": "Docker Compose",
+      "version": "v2 (compose file version 'name' key)",
+      "layer": "Infrastructure",
+      "role": "Local stack with health checks",
+      "why": "postgres, api, mcp and web; ports 5544, 8044, 9044 and 3044.",
+      "source": "docker-compose.yml"
+    },
+    {
+      "name": "Playwright (Chromium)",
+      "version": "1.66.1",
+      "layer": "Testing",
+      "role": "Captures screenshots from the running app",
+      "why": "Drives the working stack; no mocked pages.",
+      "source": "scripts/requirements-screenshots.txt"
+    },
+    {
+      "name": "Azure Container Apps",
+      "version": "Bicep API 2024-03-01",
+      "layer": "Azure",
+      "role": "Hosts api, mcp and web containers",
+      "why": "Bicep template; not deployed by this project.",
+      "source": "deploy/azure/main.bicep"
+    },
+    {
+      "name": "Azure Database for PostgreSQL",
+      "version": "Flexible Server 2023-12-01-preview",
+      "layer": "Azure",
+      "role": "Managed PostgreSQL flexible server with pgvector allow-listed",
+      "why": "Extension configured through server configuration.",
+      "source": "deploy/azure/main.bicep"
+    },
+    {
+      "name": "Azure OpenAI",
+      "version": "2024-10-21 API version",
+      "layer": "Azure",
+      "role": "Optional embeddings (text-embedding-3-small) and chat",
+      "why": "Adapters are optional; deterministic defaults are used in tests.",
+      "source": "deploy/azure/main.bicep"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+name: healthcare-emergency-coordination-platform
+
+# Synthetic data only. Coordination support, not clinical decision-making.
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:-development}
+  DATABASE_URL: postgresql+asyncpg://coord:${POSTGRES_PASSWORD:-coord-local-only}@postgres:5432/coord
+  JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-0000000000000000000000}
+  DEV_ISSUER_ENABLED: ${DEV_ISSUER_ENABLED:-true}
+  SANDBOX_FAULT_MODE: ${SANDBOX_FAULT_MODE:-none}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-hashing}
+  LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  SEED_DEMO: "true"
+  DOCS_DIR: /srv/docs
+  # Feature flags (all default OFF). See docs/feature-flags.md.
+  FEATURE_OIDC_JWKS: ${FEATURE_OIDC_JWKS:-false}
+  FEATURE_AZURE_OPENAI_EMBEDDINGS: ${FEATURE_AZURE_OPENAI_EMBEDDINGS:-false}
+  FEATURE_AZURE_OPENAI_CHAT: ${FEATURE_AZURE_OPENAI_CHAT:-false}
+  FEATURE_OTEL_EXPORTER: ${FEATURE_OTEL_EXPORTER:-false}
+  FEATURE_REQUIRE_DB_TLS: ${FEATURE_REQUIRE_DB_TLS:-false}
+  FEATURE_PUBLIC_DOCS: ${FEATURE_PUBLIC_DOCS:-false}
+  FEATURE_PUBLIC_METRICS: ${FEATURE_PUBLIC_METRICS:-false}
+  FEATURE_SHARED_RATE_LIMIT: ${FEATURE_SHARED_RATE_LIMIT:-false}
+  OIDC_ISSUER: ${OIDC_ISSUER:-}
+  OIDC_AUDIENCE: ${OIDC_AUDIENCE:-}
+  OIDC_JWKS_URL: ${OIDC_JWKS_URL:-}
+  AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+  AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  REDIS_URL: ${REDIS_URL:-}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: coord
+      POSTGRES_USER: coord
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-coord-local-only}
+    ports:
+      - "${PG_PORT:-5544}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coord -d coord"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      <<: *api-env
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    volumes:
+      - ./docs:/srv/docs:ro
+    ports:
+      - "${API_PORT:-8044}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  mcp:
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    environment:
+      MCP_API_BASE_URL: http://api:8000
+      MCP_SERVICE_SUBJECT: svc-mcp-coordination
+      MCP_SERVICE_TOKEN: ${MCP_SERVICE_TOKEN:-}
+      MCP_HTTP_PORT: "9000"
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-0000000000000000000000}
+      APP_ENV: ${APP_ENV:-development}
+    ports:
+      - "${MCP_PORT:-9044}:9000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:9000/healthz', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    ports:
+      - "${WEB_PORT:-3044}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Optional shared store for FEATURE_SHARED_RATE_LIMIT. Start with:
+  #   docker compose --profile shared-rate-limit up -d
+  redis:
+    profiles: ["shared-rate-limit"]
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    read_only: true
+    tmpfs:
+      - /data
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

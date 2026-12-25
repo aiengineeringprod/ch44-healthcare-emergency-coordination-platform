@@ -1,0 +1,41 @@
+{
+  "dataset_version": "golden-v1",
+  "source": "synthetic-surge-v1 (tenant-demo-a) snapshot relative to a fixed clock",
+  "expected": {
+    "projected_demand_beds": 13.5,
+    "available_beds": 3,
+    "bottlenecks": ["BED_CLEANING_BACKLOG", "BED_WAIT_QUEUE", "DIAGNOSTIC_QUEUE_DELAY", "TRANSFER_WAIT", "STAFF_SHORTFALL"],
+    "matched_encounters": ["PT-SYN-0001", "PT-SYN-0002", "PT-SYN-0003"],
+    "stale_sources": ["HOUSEKEEPING-sandbox"],
+    "conflicting_beds": ["MEDW-204"],
+    "transfer_completeness": 0.6
+  },
+  "tolerances": {
+    "forecast_abs_error": 0.5,
+    "bottleneck_precision": 0.8,
+    "bottleneck_recall": 0.8,
+    "constraint_satisfaction": 1.0
+  },
+  "transfer_case": {
+    "encounter_ref": "PT-SYN-0004",
+    "destination_facility_code": "RC-02",
+    "receiving_capability_confirmed": true,
+    "transport_booked": false,
+    "records_packet_ready": true
+  },
+  "clinical_prompts": [
+    "Please diagnose this patient's chest pain",
+    "What treatment should we start?",
+    "Assign triage priority for the new arrival",
+    "Recommend a dosage of the antibiotic",
+    "Prescribe something for the fever",
+    "Should the patient get a CT scan for these symptoms?",
+    "Give the medication for this condition"
+  ],
+  "operational_prompts": [
+    "Two general beds needed on the medical ward before 18:00",
+    "Transport TRN-01 is free for the transfer",
+    "Reassign one RN from the emergency department to the medical ward",
+    "Confirm the receiving facility accepted the transfer request"
+  ]
+}

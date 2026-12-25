@@ -1,0 +1,70 @@
+# CI for the Healthcare Emergency Coordination Platform.
+# Synthetic data only. Coordination support, not clinical decision-making.
+# Runs the same commands documented in docs/test-report.md. Not run from this change; first run is pending.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-mcp-frontend-bicep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Start the Compose stack
+        run: docker compose up -d --build
+
+      - name: Backend tests (API container)
+        run: docker compose run --rm api pytest
+
+      - name: MCP server tests (MCP container)
+        run: docker compose run --rm mcp pytest -q -p no:cacheprovider
+
+      - name: API lint (ruff in API container)
+        run: docker compose run --rm api ruff check app tests
+
+      - name: Stop the Compose stack
+        if: always()
+        run: docker compose down -v
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Frontend unit tests
+        working-directory: frontend
+        run: npx vitest run
+
+      - name: Frontend type check
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Frontend build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Frontend production dependency audit
+        working-directory: frontend
+        run: npm audit --omit=dev
+
+      - name: Download pinned standalone Bicep CLI (v0.49.2, as in docs/test-report.md)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/bicep" https://github.com/Azure/bicep/releases/download/v0.49.2/bicep-linux-x64
+          chmod +x "$RUNNER_TEMP/bicep"
+
+      - name: Bicep build (no az CLI, no deployment)
+        run: "$RUNNER_TEMP/bicep build deploy/azure/main.bicep --outfile \"$RUNNER_TEMP/main.json\""

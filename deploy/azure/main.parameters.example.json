@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "namePrefix": { "value": "coordemo" },
+    "location": { "value": "uksouth" },
+    "apiImage": { "value": "<registry>.azurecr.io/coord-api:1.0.0" },
+    "mcpImage": { "value": "<registry>.azurecr.io/coord-mcp:1.0.0" },
+    "webImage": { "value": "<registry>.azurecr.io/coord-web:1.0.0" },
+    "postgresAdminPassword": { "reference": { "keyVault": { "id": "<key-vault-resource-id>" }, "secretName": "pg-admin-password" } },
+    "jwtSecret": { "reference": { "keyVault": { "id": "<key-vault-resource-id>" }, "secretName": "jwt-secret" } }
+  }
+}
